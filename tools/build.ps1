@@ -1,7 +1,7 @@
 # Build the site:  powershell -ExecutionPolicy Bypass -File tools\build.ps1 [-SiteUrl https://your-domain]
 #  1. Compiles + minifies Tailwind -> assets\site.css (used by the pages directly, so local preview works)
 #  2. Packages a deploy-ready folder  -> dist\  (with __SITE_URL__ replaced in meta tags)
-param([string]$SiteUrl = 'https://aghabalazada-toghrul.github.io')
+param([string]$SiteUrl = 'https://toghrul.net')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -37,6 +37,7 @@ Copy-Item assets\fonts dist\assets\fonts -Recurse
 Copy-Item assets\img dist\assets\img -Recurse
 Copy-Item logos dist\logos -Recurse
 # helper files for crawlers / GitHub Pages
+if (Test-Path CNAME) { Copy-Item CNAME dist\ }
 [System.IO.File]::WriteAllText((Join-Path $root 'dist\.nojekyll'), '', $utf8)
 [System.IO.File]::WriteAllText((Join-Path $root 'dist\robots.txt'), "User-agent: *`nAllow: /`nSitemap: $SiteUrl/sitemap.xml`n", $utf8)
 $urls = @('/', '/index_az.html', '/index_tr.html', '/index_ru.html') | ForEach-Object { "  <url><loc>$SiteUrl$_</loc></url>" }
